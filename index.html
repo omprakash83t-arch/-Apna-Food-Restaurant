@@ -1,0 +1,251 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Apna Food Restaurant</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f5f8;font-family:Arial;color:#222}
+header{background:#e85b20;color:white;padding:16px}
+main{padding:14px 14px 85px}
+.page{display:none}.page.active{display:block}
+.card,.stat{background:white;padding:14px;border-radius:12px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat strong{display:block;font-size:23px;margin-top:8px}
+input,textarea,select{width:100%;padding:12px;margin:7px 0 12px;border:1px solid #ddd;border-radius:8px}
+label{font-size:13px;font-weight:bold}
+button{background:#e85b20;color:white;border:0;padding:10px 13px;border-radius:8px}
+.full{width:100%}.gray{background:#eee;color:#333}.green{background:#16834b}.red{background:#c93636}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.wallet{background:#263746;color:white;padding:20px;border-radius:12px;margin-bottom:12px}
+.wallet strong{display:block;font-size:30px}
+.muted{color:#888;font-size:12px}
+.item{padding:12px 0;border-bottom:1px solid #eee}
+.foodrow{display:flex;gap:10px;align-items:center}
+.foodimg{width:70px;height:70px;object-fit:cover;border-radius:9px}
+nav{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;justify-content:space-around;padding:8px 0;box-shadow:0 -2px 10px #ddd}
+nav button{background:white;color:#555;font-size:11px;padding:5px;width:20%}
+nav button.active{color:#e85b20;font-weight:bold}
+nav span{display:block;font-size:19px}
+</style>
+</head>
+<body>
+<header>
+<h2>🍔 Apna Food</h2>
+<small>Restaurant Partner App</small>
+</header>
+<main>
+
+<section class="page active" id="home">
+<h3>Dashboard</h3>
+<div class="grid">
+<div class="stat">Total Orders<strong id="total">0</strong></div>
+<div class="stat">Total Sales<strong id="sales">₹0</strong></div>
+<div class="stat">New Orders<strong id="new">0</strong></div>
+<div class="stat">Menu Items<strong id="count">0</strong></div>
+</div>
+<div class="card">
+<h3>Restaurant Status</h3>
+<button onclick="toggleOpen()" id="openBtn">Close Restaurant</button>
+<p id="openText">Restaurant Open</p>
+</div>
+<div class="card"><h3>Recent Orders</h3><div id="recent">No orders yet</div></div>
+<button class="full" onclick="page('menu')">+ Add Food Item</button>
+</section>
+
+<section class="page" id="orders">
+<h3>📦 Orders</h3>
+<div class="card">
+<button onclick="demoOrder()">+ Test Order</button>
+<p class="muted">Demo Order बनाकर App चेक करें।</p>
+</div>
+<div id="orderList"></div>
+</section>
+
+<section class="page" id="menu">
+<h3>🍕 Food Menu</h3>
+<div class="card">
+<h3>Add Food Item</h3>
+<form id="foodForm">
+<label>Food Name</label>
+<input id="fname" required placeholder="जैसे Pizza">
+<label>Price ₹</label>
+<input id="price" type="number" min="1" required>
+<label>Category</label>
+<select id="category">
+<option>Veg</option><option>Non-Veg</option><option>Snacks</option><option>Drinks</option><option>Dessert</option>
+</select>
+<label>Description</label>
+<textarea id="desc" placeholder="Food details"></textarea>
+<label>Food Photo</label>
+<input id="photo" type="file" accept="image/*" capture="environment">
+<img id="preview" class="foodimg" style="display:none">
+<button class="full">Save Food</button>
+</form>
+</div>
+<div class="card"><h3>My Food Items</h3><div id="foodList"></div></div>
+</section>
+
+<section class="page" id="wallet">
+<h3>💰 My Wallet</h3>
+<div class="wallet">Wallet Balance<strong id="balance">₹0</strong></div>
+<div class="card">
+<h3>Bank Details (Demo)</h3>
+<p class="muted">असली बैंक जानकारी इस Demo में न डालें।</p>
+<input id="holder" placeholder="Account Holder Name">
+<input id="bank" placeholder="Bank Name">
+<input id="account" placeholder="Account Number">
+<input id="ifsc" placeholder="IFSC Code">
+<button class="full" onclick="saveBank()">Save Bank Details</button>
+<p id="bankStatus" class="muted"></p>
+</div>
+<div class="card">
+<h3>Night Settlement</h3>
+<p>Settlement का प्रस्तावित समय: रात 12 बजे।</p>
+<button class="full" onclick="settle()">Record Test Settlement</button>
+<p class="muted">यह केवल Demo रिकॉर्ड है, बैंक भुगतान नहीं।</p>
+<div id="settleHistory"></div>
+</div>
+</section>
+
+<section class="page" id="more">
+<h3>More Options</h3>
+<div class="card">
+<h3>Restaurant Profile</h3>
+<input id="rname" placeholder="Restaurant Name">
+<input id="phone" placeholder="Mobile Number">
+<textarea id="address" placeholder="Restaurant Address"></textarea>
+<input id="hours" placeholder="Opening Hours">
+<button class="full" onclick="saveProfile()">Save Profile</button>
+</div>
+<div class="card">
+<h3>Offers & Discounts</h3>
+<input id="offer" placeholder="Offer Name">
+<input id="discount" type="number" placeholder="Discount %">
+<button class="full" onclick="addOffer()">Add Offer</button>
+<div id="offerList"></div>
+</div>
+<div class="card">
+<h3>Reports</h3>
+<p id="report">No sales yet</p>
+</div>
+<div class="card">
+<h3>Admin Support</h3>
+<textarea id="message" placeholder="अपना संदेश लिखें"></textarea>
+<button class="full" onclick="sendMessage()">Send Message (Demo)</button>
+</div>
+</section>
+
+</main>
+<nav>
+<button class="active" onclick="page('home',this)"><span>🏠</span>Home</button>
+<button onclick="page('orders',this)"><span>📦</span>Orders</button>
+<button onclick="page('menu',this)"><span>🍔</span>Menu</button>
+<button onclick="page('wallet',this)"><span>💰</span>Wallet</button>
+<button onclick="page('more',this)"><span>☰</span>More</button>
+</nav>
+
+<script>
+const $=id=>document.getElementById(id);
+function read(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}}
+function save(k,v){localStorage.setItem(k,JSON.stringify(v))}
+let foods=read('af_foods',[]);
+let orders=read('af_orders',[]);
+let offers=read('af_offers',[]);
+let settlements=read('af_settlements',[]);
+let balance=read('af_balance',0);
+let isOpen=read('af_open',true);
+let photoData='';
+
+function page(id,btn){
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+$(id).classList.add('active');
+document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+if(btn)btn.classList.add('active');
+else document.querySelectorAll('nav button')[0].classList.add('active');
+render();
+}
+function toggleOpen(){
+isOpen=!isOpen;save('af_open',isOpen);render();
+}
+$('photo').onchange=e=>{
+let f=e.target.files[0];if(!f)return;
+if(f.size>1000000){alert('1 MB से छोटी फोटो चुनें');return}
+let r=new FileReader();
+r.onload=()=>{photoData=r.result;$('preview').src=photoData;$('preview').style.display='block'};
+r.readAsDataURL(f);
+};
+$('foodForm').onsubmit=e=>{
+e.preventDefault();
+foods.push({id:Date.now(),name:$('fname').value,price:+$('price').value,category:$('category').value,desc:$('desc').value,photo:photoData});
+save('af_foods',foods);
+e.target.reset();photoData='';$('preview').style.display='none';
+render();alert('Food Item Saved!');
+};
+function deleteFood(id){
+foods=foods.filter(f=>f.id!==id);save('af_foods',foods);render();
+}
+function demoOrder(){
+let f=foods[0];
+orders.unshift({id:Date.now(),name:f?f.name:'Demo Food',amount:f?f.price:200,status:'New',credited:false});
+save('af_orders',orders);render();
+}
+function status(id,s){
+let o=orders.find(x=>x.id===id);if(!o)return;
+o.status=s;
+if(s==='Completed'&&!o.credited){
+o.earning=Math.round(o.amount*.9);balance+=o.earning;o.credited=true;
+save('af_balance',balance);
+}
+save('af_orders',orders);render();
+}
+function settle(){
+if(balance<=0){alert('Wallet में Balance नहीं है');return}
+settlements.unshift({amount:balance,date:new Date().toLocaleString('en-IN')});
+balance=0;save('af_balance',balance);save('af_settlements',settlements);
+render();alert('Demo Settlement दर्ज हुआ। बैंक भुगतान नहीं हुआ।');
+}
+function saveBank(){
+if(!$('holder').value||!$('bank').value||!$('account').value||!$('ifsc').value){alert('सभी जरूरी विवरण भरें');return}
+save('af_bank_demo',{holder:$('holder').value,bank:$('bank').value,accountLast4:$('account').value.slice(-4),ifsc:$('ifsc').value});
+$('bankStatus').textContent='Demo Bank Details Saved. Account ending '+$('account').value.slice(-4);
+$('account').value='';
+}
+function saveProfile(){
+save('af_profile',{name:$('rname').value,phone:$('phone').value,address:$('address').value,hours:$('hours').value});
+alert('Profile Saved');
+}
+function addOffer(){
+if(!$('offer').value||+$('discount').value<1||+$('discount').value>90){alert('Offer और 1-90% discount डालें');return}
+offers.push({name:$('offer').value,discount:+$('discount').value});
+save('af_offers',offers);$('offer').value='';$('discount').value='';render();
+}
+function sendMessage(){
+if(!$('message').value.trim()){alert('Message लिखें');return}
+alert('Demo Message तैयार है। अभी Admin से कनेक्शन नहीं है।');$('message').value='';
+}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){
+$('total').textContent=orders.length;
+$('sales').textContent='₹'+orders.reduce((a,o)=>a+o.amount,0);
+$('new').textContent=orders.filter(o=>o.status==='New').length;
+$('count').textContent=foods.length;
+$('openText').textContent=isOpen?'Restaurant Open':'Restaurant Closed';
+$('openBtn').textContent=isOpen?'Close Restaurant':'Open Restaurant';
+$('balance').textContent='₹'+balance;
+$('foodList').innerHTML=foods.map(f=>`<div class="item foodrow"><img class="foodimg" src="${f.photo||'https://placehold.co/80'}"><div><b>${esc(f.name)}</b><br>₹${f.price}<br>${esc(f.category)}<br><button class="red" onclick="deleteFood(${f.id})">Delete</button></div></div>`).join('')||'अभी कोई Food Item नहीं है';
+$('orderList').innerHTML=orders.map(o=>`<div class="card"><b>${esc(o.name)}</b><p>₹${o.amount} | ${o.status}</p>${o.status==='New'?`<button class="green" onclick="status(${o.id},'Accepted')">Accept</button> <button class="red" onclick="status(${o.id},'Rejected')">Reject</button>`:''}${o.status==='Accepted'?`<button onclick="status(${o.id},'Preparing')">Preparing</button>`:''}${o.status==='Preparing'?`<button onclick="status(${o.id},'Ready for Pickup')">Ready for Pickup</button>`:''}${o.status==='Ready for Pickup'?`<button class="green" onclick="status(${o.id},'Completed')">Complete Demo Order</button>`:''}</div>`).join('')||'अभी कोई Order नहीं है';
+$('recent').innerHTML=orders.slice(0,3).map(o=>esc(o.name)+' - ₹'+o.amount+' ('+o.status+')').join('<br>')||'No orders yet';
+$('settleHistory').innerHTML=settlements.map(s=>'<p>₹'+s.amount+' - '+esc(s.date)+'</p>').join('')||'No settlement yet';
+$('offerList').innerHTML=offers.map(o=>'<p>'+esc(o.name)+' - '+o.discount+'%</p>').join('')||'No offers yet';
+$('report').textContent='Total Orders: '+orders.length+' | Total Sales: ₹'+orders.reduce((a,o)=>a+o.amount,0);
+let p=read('af_profile',{});
+$('rname').value=p.name||'';$('phone').value=p.phone||'';
+$('address').value=p.address||'';$('hours').value=p.hours||'';
+}
+render();
+</script>
+</body>
+</html>
